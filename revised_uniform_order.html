@@ -1,0 +1,482 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>revised_uniform_order</title>
+<meta name="generator" content="MATLAB 26.1">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-07-18">
+<meta name="DC.source" content="revised_uniform_order.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#1">校服月度采购优化模型（基于体感温度THI + 1~2月秋装需求 + 分开显示夏/秋装）</a>
+</li>
+<li>
+<a href="#2">1. 基础参数与气候数据</a>
+</li>
+<li>
+<a href="#3">2. 体感温度（THI）及补订率</a>
+</li>
+<li>
+<a href="#4">3. 生成月度需求（分别存储夏装和秋装）</a>
+</li>
+<li>
+<a href="#5">4. 预算约束</a>
+</li>
+<li>
+<a href="#6">5. 分段3阶拟合（总需求）</a>
+</li>
+<li>
+<a href="#7">6. 输出拟合方程</a>
+</li>
+<li>
+<a href="#8">7. 年度报告</a>
+</li>
+<li>
+<a href="#9">8. 可视化（分开显示夏/秋装）</a>
+</li>
+</ul>
+</div>
+<h2 id="1">校服月度采购优化模型（基于体感温度THI + 1~2月秋装需求 + 分开显示夏/秋装）</h2>
+<pre class="codeinput">clear; clc;
+</pre>
+<h2 id="2">1. 基础参数与气候数据</h2>
+<pre class="codeinput">total_students = 300;
+price_per_uniform = 80;
+max_budget = 15000;
+
+T_low = [12, 13, 16, 21, 23, 26, 27, 26, 26, 24, 18, 15];
+T_high = [22, 22, 26, 30, 31, 34, 35, 34, 34, 32, 26, 23];
+H = [71, 77, 83, 84, 83, 85, 82, 81, 77, 72, 67, 68];
+
+summer_months = 3:8;
+autumn_months = [1,2,9,10,11,12];
+</pre>
+<h2 id="3">2. 体感温度（THI）及补订率</h2>
+<pre class="codeinput">THI_summer = 1.8 * T_high(summer_months) - 0.55 * (1 - H(summer_months)/100) .* <span class="keyword">...</span>
+             (1.8 * T_high(summer_months) - 26);
+THI_autumn = 1.8 * T_low(autumn_months) - 0.55 * (1 - H(autumn_months)/100) .* <span class="keyword">...</span>
+             (1.8 * T_low(autumn_months) - 26);
+
+summer_rate_min = 0.15;  summer_rate_max = 0.40;
+autumn_rate_min = 0.12;  autumn_rate_max = 0.35;
+
+<span class="comment">% 夏装</span>
+THI_s = THI_summer;
+THI_norm_s = (THI_s - min(THI_s)) / (max(THI_s) - min(THI_s) + eps);
+summer_rate = summer_rate_min + (summer_rate_max - summer_rate_min) * THI_norm_s;
+summer_rate = min(summer_rate, summer_rate_max);
+
+<span class="comment">% 秋装</span>
+THI_a = THI_autumn;
+THI_norm_a = (THI_a - min(THI_a)) / (max(THI_a) - min(THI_a) + eps);
+autumn_rate = autumn_rate_min + (autumn_rate_max - autumn_rate_min) * THI_norm_a;
+autumn_rate = min(autumn_rate, autumn_rate_max);
+</pre>
+<h2 id="4">3. 生成月度需求（分别存储夏装和秋装）</h2>
+<pre class="codeinput">summer_demand = zeros(1,12);
+autumn_demand = zeros(1,12);
+
+summer_demand(summer_months) = round(total_students * summer_rate);
+autumn_demand(autumn_months) = round(total_students * autumn_rate);
+
+<span class="comment">% 新生额外需求（9月）归入秋装（新生校服通常为秋装）</span>
+new_student_ratio = 0.12;
+autumn_demand(9) = autumn_demand(9) + round(total_students * new_student_ratio);
+
+<span class="comment">% 总需求</span>
+monthly_demand = summer_demand + autumn_demand;
+</pre>
+<h2 id="5">4. 预算约束</h2>
+<pre class="codeinput">monthly_cost = monthly_demand * price_per_uniform;
+exceed_flag = monthly_cost &gt; max_budget;
+<span class="keyword">if</span> any(exceed_flag)
+    <span class="keyword">for</span> m = find(exceed_flag)
+        scale = max_budget / monthly_cost(m);
+        <span class="comment">% 按比例缩减总量，并尽量保持夏/秋比例（简化：按同样比例缩减）</span>
+        total_reduced = floor(monthly_demand(m) * scale);
+        <span class="comment">% 根据原比例分配</span>
+        <span class="keyword">if</span> monthly_demand(m) &gt; 0
+            s_ratio = summer_demand(m) / monthly_demand(m);
+            a_ratio = autumn_demand(m) / monthly_demand(m);
+            summer_demand(m) = round(total_reduced * s_ratio);
+            autumn_demand(m) = total_reduced - summer_demand(m);
+            monthly_demand(m) = total_reduced;
+            monthly_cost(m) = monthly_demand(m) * price_per_uniform;
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+    fprintf(<span class="string">'注意：部分月份需求超预算，已自动缩减。\n'</span>);
+<span class="keyword">end</span>
+</pre>
+<h2 id="6">5. 分段3阶拟合（总需求）</h2>
+<pre class="codeinput">x_summer = summer_months;
+y_summer = monthly_demand(x_summer);
+p_summer = polyfit(x_summer, y_summer, 3);
+y_fit_s = polyval(p_summer, x_summer);
+R2_summer = 1 - sum((y_summer - y_fit_s).^2) / sum((y_summer - mean(y_summer)).^2);
+
+x_autumn_fit = 9:12;
+y_autumn_fit = monthly_demand(x_autumn_fit);
+p_autumn = polyfit(x_autumn_fit, y_autumn_fit, 3);
+y_fit_a = polyval(p_autumn, x_autumn_fit);
+R2_autumn = 1 - sum((y_autumn_fit - y_fit_a).^2) / sum((y_autumn_fit - mean(y_autumn_fit)).^2);
+</pre>
+<h2 id="7">6. 输出拟合方程</h2>
+<pre class="codeinput">fprintf(<span class="string">'==================================================\n'</span>);
+fprintf(<span class="string">'【拟合曲线解析式】（x 表示月份）\n'</span>);
+fprintf(<span class="string">'夏装需求 (3~8月): y = %.4f x&sup3; %+.4f x&sup2; %+.4f x %+.4f\n'</span>, <span class="keyword">...</span>
+        p_summer(1), p_summer(2), p_summer(3), p_summer(4));
+fprintf(<span class="string">'  决定系数 R&sup2; = %.4f\n'</span>, R2_summer);
+fprintf(<span class="string">'秋装需求 (9~12月): y = %.4f x&sup3; %+.4f x&sup2; %+.4f x %+.4f\n'</span>, <span class="keyword">...</span>
+        p_autumn(1), p_autumn(2), p_autumn(3), p_autumn(4));
+fprintf(<span class="string">'  决定系数 R&sup2; = %.4f\n'</span>, R2_autumn);
+fprintf(<span class="string">'==================================================\n\n'</span>);
+</pre>
+<pre class="codeoutput">==================================================
+【拟合曲线解析式】（x 表示月份）
+夏装需求 (3~8月): y = -0.5741 x&sup3; +5.4008 x&sup2; +9.2447 x -13.8333
+  决定系数 R&sup2; = 0.9650
+秋装需求 (9~12月): y = -0.1667 x&sup3; +13.5000 x&sup2; -258.3333 x +1494.0000
+  决定系数 R&sup2; = 1.0000
+==================================================
+
+</pre>
+<h2 id="8">7. 年度报告</h2>
+<pre class="codeinput">total_demand = sum(monthly_demand);
+max_cost = max(monthly_cost);
+max_month = find(monthly_cost == max_cost, 1);
+budget_util = max_cost / max_budget * 100;
+<span class="keyword">if</span> all(monthly_cost &lt;= max_budget + 1e-6)
+    budget_status = <span class="string">'所有月份均未超预算'</span>;
+<span class="keyword">else</span>
+    budget_status = <span class="string">'存在月份超预算已修正'</span>;
+<span class="keyword">end</span>
+
+fprintf(<span class="string">'===== 校服订购报告 (%d人) =====\n'</span>, total_students);
+fprintf(<span class="string">'年度总需求: %d件 (平均 %.1f件/月, %.2f件/人/年)\n'</span>, <span class="keyword">...</span>
+        total_demand, total_demand/12, total_demand/total_students);
+fprintf(<span class="string">'最高月成本: %d元 (发生在%d月, 预算利用率 %.1f%%)\n'</span>, max_cost, max_month, budget_util);
+fprintf(<span class="string">'预算约束满足情况: %s\n'</span>, budget_status);
+fprintf(<span class="string">'\n月份 | 夏装 | 秋装 | 合计 | 成本(元) | 利用率\n'</span>);
+fprintf(<span class="string">'------------------------------------------------\n'</span>);
+<span class="keyword">for</span> m = 1:12
+    util = monthly_cost(m) / max_budget * 100;
+    fprintf(<span class="string">'%2d   | %4d | %4d | %4d | %7d | %5.1f%%\n'</span>, <span class="keyword">...</span>
+            m, summer_demand(m), autumn_demand(m), monthly_demand(m), monthly_cost(m), util);
+<span class="keyword">end</span>
+</pre>
+<pre class="codeoutput">===== 校服订购报告 (300人) =====
+年度总需求: 984件 (平均 82.0件/月, 3.28件/人/年)
+最高月成本: 11280元 (发生在9月, 预算利用率 75.2%)
+预算约束满足情况: 所有月份均未超预算
+
+月份 | 夏装 | 秋装 | 合计 | 成本(元) | 利用率
+------------------------------------------------
+ 1   |    0 |   36 |   36 |    2880 |  19.2%
+ 2   |    0 |   41 |   41 |    3280 |  21.9%
+ 3   |   45 |    0 |   45 |    3600 |  24.0%
+ 4   |   80 |    0 |   80 |    6400 |  42.7%
+ 5   |   87 |    0 |   87 |    6960 |  46.4%
+ 6   |  115 |    0 |  115 |    9200 |  61.3%
+ 7   |  120 |    0 |  120 |    9600 |  64.0%
+ 8   |  111 |    0 |  111 |    8880 |  59.2%
+ 9   |    0 |  141 |  141 |   11280 |  75.2%
+10   |    0 |   94 |   94 |    7520 |  50.1%
+11   |    0 |   64 |   64 |    5120 |  34.1%
+12   |    0 |   50 |   50 |    4000 |  26.7%
+</pre>
+<h2 id="9">8. 可视化（分开显示夏/秋装）</h2>
+<pre class="codeinput">figure(<span class="string">'Position'</span>, [100, 100, 1000, 700]);
+
+<span class="comment">% 子图1：月度成本（堆叠显示夏/秋装成本）</span>
+subplot(2,1,1);
+<span class="comment">% 计算夏装和秋装成本</span>
+summer_cost = summer_demand * price_per_uniform;
+autumn_cost = autumn_demand * price_per_uniform;
+<span class="comment">% 堆叠条形图</span>
+bar(1:12, [summer_cost; autumn_cost]', <span class="string">'stacked'</span>, <span class="string">'FaceColor'</span>, <span class="string">'flat'</span>);
+<span class="comment">% 设置颜色</span>
+colormap([0.2 0.6 0.8; 0.9 0.3 0.2]); <span class="comment">% 蓝(夏) 红(秋)</span>
+hold <span class="string">on</span>;
+plot([1,12], [max_budget, max_budget], <span class="string">'k--'</span>, <span class="string">'LineWidth'</span>, 2);
+text(1, max_budget*0.95, [<span class="string">'预算上限: '</span> num2str(max_budget) <span class="string">'元'</span>], <span class="string">'Color'</span>, <span class="string">'k'</span>, <span class="string">'VerticalAlignment'</span>,<span class="string">'top'</span>);
+title(<span class="string">'月度采购成本构成（堆叠：蓝=夏装，红=秋装）'</span>);
+xlabel(<span class="string">'月份'</span>); ylabel(<span class="string">'成本（元）'</span>);
+xticks(1:12); grid <span class="string">on</span>;
+legend(<span class="string">'夏装成本'</span>, <span class="string">'秋装成本'</span>, <span class="string">'预算上限'</span>, <span class="string">'Location'</span>,<span class="string">'northwest'</span>);
+
+<span class="comment">% 子图2：需求堆叠条形图 + 拟合曲线</span>
+subplot(2,1,2);
+<span class="comment">% 堆叠需求</span>
+bar(1:12, [summer_demand; autumn_demand]', <span class="string">'stacked'</span>, <span class="string">'FaceColor'</span>, <span class="string">'flat'</span>);
+colormap([0.2 0.6 0.8; 0.9 0.3 0.2]); <span class="comment">% 蓝(夏) 红(秋)</span>
+hold <span class="string">on</span>;
+
+<span class="comment">% 绘制总需求拟合曲线（叠加在条形图上）</span>
+<span class="comment">% 夏装拟合（3~8月）</span>
+x_fit_s = 3:0.1:8;
+y_fit_s = polyval(p_summer, x_fit_s);
+plot(x_fit_s, y_fit_s, <span class="string">'b-'</span>, <span class="string">'LineWidth'</span>, 2.5, <span class="string">'DisplayName'</span>, <span class="string">'夏装拟合'</span>);
+
+<span class="comment">% 秋装拟合（9~12月）</span>
+x_fit_a = 9:0.1:12;
+y_fit_a = polyval(p_autumn, x_fit_a);
+plot(x_fit_a, y_fit_a, <span class="string">'r-'</span>, <span class="string">'LineWidth'</span>, 2.5, <span class="string">'DisplayName'</span>, <span class="string">'秋装拟合'</span>);
+
+<span class="comment">% 添加总需求散点</span>
+plot(1:12, monthly_demand, <span class="string">'ko'</span>, <span class="string">'MarkerSize'</span>, 8, <span class="string">'LineWidth'</span>, 2, <span class="string">'DisplayName'</span>, <span class="string">'总需求'</span>);
+
+title(<span class="string">'月度需求构成（堆叠）及拟合曲线'</span>);
+xlabel(<span class="string">'月份'</span>); ylabel(<span class="string">'需求量（件）'</span>);
+xticks(1:12); grid <span class="string">on</span>;
+legend(<span class="string">'夏装需求'</span>, <span class="string">'秋装需求'</span>, <span class="string">'夏装拟合'</span>, <span class="string">'秋装拟合'</span>, <span class="string">'总需求'</span>, <span class="string">'Location'</span>,<span class="string">'best'</span>);
+xlim([0.5, 12.5]);
+</pre>
+<img vspace="5" hspace="5" src="revised_uniform_order_01.png" alt=""> <p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026a</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+%% 校服月度采购优化模型（基于体感温度THI + 1~2月秋装需求 + 分开显示夏/秋装）
+clear; clc;
+
+%% 1. 基础参数与气候数据
+total_students = 300;
+price_per_uniform = 80;
+max_budget = 15000;
+
+T_low = [12, 13, 16, 21, 23, 26, 27, 26, 26, 24, 18, 15];
+T_high = [22, 22, 26, 30, 31, 34, 35, 34, 34, 32, 26, 23];
+H = [71, 77, 83, 84, 83, 85, 82, 81, 77, 72, 67, 68];
+
+summer_months = 3:8;
+autumn_months = [1,2,9,10,11,12];
+
+%% 2. 体感温度（THI）及补订率
+THI_summer = 1.8 * T_high(summer_months) - 0.55 * (1 - H(summer_months)/100) .* ...
+             (1.8 * T_high(summer_months) - 26);
+THI_autumn = 1.8 * T_low(autumn_months) - 0.55 * (1 - H(autumn_months)/100) .* ...
+             (1.8 * T_low(autumn_months) - 26);
+
+summer_rate_min = 0.15;  summer_rate_max = 0.40;
+autumn_rate_min = 0.12;  autumn_rate_max = 0.35;
+
+% 夏装
+THI_s = THI_summer;
+THI_norm_s = (THI_s - min(THI_s)) / (max(THI_s) - min(THI_s) + eps);
+summer_rate = summer_rate_min + (summer_rate_max - summer_rate_min) * THI_norm_s;
+summer_rate = min(summer_rate, summer_rate_max);
+
+% 秋装
+THI_a = THI_autumn;
+THI_norm_a = (THI_a - min(THI_a)) / (max(THI_a) - min(THI_a) + eps);
+autumn_rate = autumn_rate_min + (autumn_rate_max - autumn_rate_min) * THI_norm_a;
+autumn_rate = min(autumn_rate, autumn_rate_max);
+
+%% 3. 生成月度需求（分别存储夏装和秋装）
+summer_demand = zeros(1,12);
+autumn_demand = zeros(1,12);
+
+summer_demand(summer_months) = round(total_students * summer_rate);
+autumn_demand(autumn_months) = round(total_students * autumn_rate);
+
+% 新生额外需求（9月）归入秋装（新生校服通常为秋装）
+new_student_ratio = 0.12;
+autumn_demand(9) = autumn_demand(9) + round(total_students * new_student_ratio);
+
+% 总需求
+monthly_demand = summer_demand + autumn_demand;
+
+%% 4. 预算约束
+monthly_cost = monthly_demand * price_per_uniform;
+exceed_flag = monthly_cost > max_budget;
+if any(exceed_flag)
+    for m = find(exceed_flag)
+        scale = max_budget / monthly_cost(m);
+        % 按比例缩减总量，并尽量保持夏/秋比例（简化：按同样比例缩减）
+        total_reduced = floor(monthly_demand(m) * scale);
+        % 根据原比例分配
+        if monthly_demand(m) > 0
+            s_ratio = summer_demand(m) / monthly_demand(m);
+            a_ratio = autumn_demand(m) / monthly_demand(m);
+            summer_demand(m) = round(total_reduced * s_ratio);
+            autumn_demand(m) = total_reduced - summer_demand(m);
+            monthly_demand(m) = total_reduced;
+            monthly_cost(m) = monthly_demand(m) * price_per_uniform;
+        end
+    end
+    fprintf('注意：部分月份需求超预算，已自动缩减。\n');
+end
+
+%% 5. 分段3阶拟合（总需求）
+x_summer = summer_months;
+y_summer = monthly_demand(x_summer);
+p_summer = polyfit(x_summer, y_summer, 3);
+y_fit_s = polyval(p_summer, x_summer);
+R2_summer = 1 - sum((y_summer - y_fit_s).^2) / sum((y_summer - mean(y_summer)).^2);
+
+x_autumn_fit = 9:12;
+y_autumn_fit = monthly_demand(x_autumn_fit);
+p_autumn = polyfit(x_autumn_fit, y_autumn_fit, 3);
+y_fit_a = polyval(p_autumn, x_autumn_fit);
+R2_autumn = 1 - sum((y_autumn_fit - y_fit_a).^2) / sum((y_autumn_fit - mean(y_autumn_fit)).^2);
+
+%% 6. 输出拟合方程
+fprintf('==================================================\n');
+fprintf('【拟合曲线解析式】（x 表示月份）\n');
+fprintf('夏装需求 (3~8月): y = %.4f x³ %+.4f x² %+.4f x %+.4f\n', ...
+        p_summer(1), p_summer(2), p_summer(3), p_summer(4));
+fprintf('  决定系数 R² = %.4f\n', R2_summer);
+fprintf('秋装需求 (9~12月): y = %.4f x³ %+.4f x² %+.4f x %+.4f\n', ...
+        p_autumn(1), p_autumn(2), p_autumn(3), p_autumn(4));
+fprintf('  决定系数 R² = %.4f\n', R2_autumn);
+fprintf('==================================================\n\n');
+
+%% 7. 年度报告
+total_demand = sum(monthly_demand);
+max_cost = max(monthly_cost);
+max_month = find(monthly_cost == max_cost, 1);
+budget_util = max_cost / max_budget * 100;
+if all(monthly_cost <= max_budget + 1e-6)
+    budget_status = '所有月份均未超预算';
+else
+    budget_status = '存在月份超预算已修正';
+end
+
+fprintf('===== 校服订购报告 (%d人) =====\n', total_students);
+fprintf('年度总需求: %d件 (平均 %.1f件/月, %.2f件/人/年)\n', ...
+        total_demand, total_demand/12, total_demand/total_students);
+fprintf('最高月成本: %d元 (发生在%d月, 预算利用率 %.1f%%)\n', max_cost, max_month, budget_util);
+fprintf('预算约束满足情况: %s\n', budget_status);
+fprintf('\n月份 | 夏装 | 秋装 | 合计 | 成本(元) | 利用率\n');
+fprintf('REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH\n');
+for m = 1:12
+    util = monthly_cost(m) / max_budget * 100;
+    fprintf('%2d   | %4d | %4d | %4d | %7d | %5.1f%%\n', ...
+            m, summer_demand(m), autumn_demand(m), monthly_demand(m), monthly_cost(m), util);
+end
+
+%% 8. 可视化（分开显示夏/秋装）
+figure('Position', [100, 100, 1000, 700]);
+
+% 子图1：月度成本（堆叠显示夏/秋装成本）
+subplot(2,1,1);
+% 计算夏装和秋装成本
+summer_cost = summer_demand * price_per_uniform;
+autumn_cost = autumn_demand * price_per_uniform;
+% 堆叠条形图
+bar(1:12, [summer_cost; autumn_cost]', 'stacked', 'FaceColor', 'flat');
+% 设置颜色
+colormap([0.2 0.6 0.8; 0.9 0.3 0.2]); % 蓝(夏) 红(秋)
+hold on;
+plot([1,12], [max_budget, max_budget], 'kREPLACE_WITH_DASH_DASH', 'LineWidth', 2);
+text(1, max_budget*0.95, ['预算上限: ' num2str(max_budget) '元'], 'Color', 'k', 'VerticalAlignment','top');
+title('月度采购成本构成（堆叠：蓝=夏装，红=秋装）');
+xlabel('月份'); ylabel('成本（元）');
+xticks(1:12); grid on;
+legend('夏装成本', '秋装成本', '预算上限', 'Location','northwest');
+
+% 子图2：需求堆叠条形图 + 拟合曲线
+subplot(2,1,2);
+% 堆叠需求
+bar(1:12, [summer_demand; autumn_demand]', 'stacked', 'FaceColor', 'flat');
+colormap([0.2 0.6 0.8; 0.9 0.3 0.2]); % 蓝(夏) 红(秋)
+hold on;
+
+% 绘制总需求拟合曲线（叠加在条形图上）
+% 夏装拟合（3~8月）
+x_fit_s = 3:0.1:8;
+y_fit_s = polyval(p_summer, x_fit_s);
+plot(x_fit_s, y_fit_s, 'b-', 'LineWidth', 2.5, 'DisplayName', '夏装拟合');
+
+% 秋装拟合（9~12月）
+x_fit_a = 9:0.1:12;
+y_fit_a = polyval(p_autumn, x_fit_a);
+plot(x_fit_a, y_fit_a, 'r-', 'LineWidth', 2.5, 'DisplayName', '秋装拟合');
+
+% 添加总需求散点
+plot(1:12, monthly_demand, 'ko', 'MarkerSize', 8, 'LineWidth', 2, 'DisplayName', '总需求');
+
+title('月度需求构成（堆叠）及拟合曲线');
+xlabel('月份'); ylabel('需求量（件）');
+xticks(1:12); grid on;
+legend('夏装需求', '秋装需求', '夏装拟合', '秋装拟合', '总需求', 'Location','best');
+xlim([0.5, 12.5]);
+##### SOURCE END #####
+-->
+</body>
+</html>
